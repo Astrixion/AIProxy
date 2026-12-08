@@ -187,9 +187,11 @@ describe("Codex GPT-6 Sol/Luna transport", () => {
     const fetchMock = vi.spyOn(proxyFetchModule, "proxyAwareFetch").mockResolvedValue({
       ok: true, status: 200, headers: new Map(),
     });
+    const model = "gpt-6.2-sol";
+    const tool = { type: "function", name: "steep_seconds", parameters: { type: "object", properties: {} } };
     await new CodexExecutor().execute({
-      model: "gpt-6-luna",
-      body: { model: "gpt-6-luna", input: "hello", instructions: "Do the task" },
+      model,
+      body: { model, input: "hello", instructions: "Do the task", tools: [tool] },
       stream: true,
       credentials,
     });
@@ -198,11 +200,13 @@ describe("Codex GPT-6 Sol/Luna transport", () => {
     const body = JSON.parse(options.body);
     expect(url).toBe("https://chatgpt.com/backend-api/codex/responses");
     expect(options.headers["x-openai-internal-codex-responses-lite"]).toBe("true");
-    expect(options.headers.version).toBe("0.159.0");
-    expect(options.headers["User-Agent"]).toBe("codex_cli_rs/0.159.0");
-    expect(body.model).toBe("gpt-6-luna");
+    expect(options.headers.version).toBe("0.167.1");
+    expect(options.headers["User-Agent"]).toBe("codex_cli_rs/0.167.1");
+    expect(body.model).toBe(model);
     expect(body.instructions).toBe("");
-    expect(body.input[0].type).toBe("additional_tools");
+    expect(body.input[0]).toMatchObject({ type: "additional_tools", tools: [{ name: tool.name }] });
+    expect(body.tools).toBeNull();
+    expect(body.parallel_tool_calls).toBe(false);
     expect(body.reasoning.context).toBe("all_turns");
   });
 
