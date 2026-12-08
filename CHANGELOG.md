@@ -1,5 +1,6 @@
 # AIProxy extension (unreleased)
 
+- Add GPT-6.2 Sol to the Codex model catalog and use the newer Codex client version required by OpenAI.
 - Derive scoped provider-key context windows from each provider/model's capability
   catalog, using the smallest window across pool members and recognizing Codex
   effort suffixes. Preserve the operator's 200K Claude ceiling and output limits.
